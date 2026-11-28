@@ -71,3 +71,17 @@ result:{ action?: "continue"|"revise"|"finalize"; reason?; retry?: { instruction
 - `openclaw plugins lint --root .`：0 警告。`plugins validate` 只适用于 tool/feature 插件，对钩子插件报 "does not expose tool or feature authoring metadata"，属于预期。
 - 注意：`OPENCLAW_HOME=<scratch>` **不能**隔离 CLI，`plugins list` 仍读到真实注册表 ~/.openclaw/state/openclaw.sqlite（只读命令，未写入）。不要用它做隔离测试。
 - 注意：本机 `os.tmpdir()` 指向 ~/.openclaw/tmp，脚本一律写项目 tmp/。
+
+## 线上审计（2026-11-28，日志 2026-11-27 21:14 至 11-28 13:00 CST）
+
+- 事故：飞书里收到"简历第九版…pdf"回显 9 遍 + "Sent. Reply with English + Chinese + why…" 草稿 + 正文。
+  插件日志 `origText` 与用户所见一致，说明**原文进钩子前就已如此**；那条判 short、压缩超限被拒，按设计放行原文。
+- transcript（`agents/main/agent/openclaw-agent.sqlite` 的 `transcript_events`，部分行 zstd 压缩）：
+  message 工具发文件后写入两条同文 assistant 记录，`model` 分别为 `automation-result` 与 `delivery-mirror`
+  （`openclawDeliveryMirror.kind = "message-tool-source-reply"`）；随后 deepseek-flash 的最终回复以这段说明开头重复 N 遍，
+  `reasoningTokens: 0`，`promptTokens` 412,580。回显次数逐轮增长（2→3→5→7→9→12），因为 transcript 存的是带回显的原文。
+- 81 条插件日志里 15 条是这个结构；13 条被压缩替换（用户看到干净版），2 条压缩被拒（原文漏出）。
+- 压缩丢成品：4 条把英文成品删掉或整段译成中文（含一条"直接可贴"的作品说明）。
+- 校验误伤：URL 正则把 "…?edit=1`，浏览器里已打开。" 整段当 URL；"GitHub" 对 "github.com" 因大小写被判新事实。
+- 放行率 12/55（22%），远高于 5% 的目标；延迟 p50 约 1.8s、p90 约 3s、最大 3.4s，符合预期；deepseek 合计约 5.4 万 token。
+- 处置：出站清洗、成品保留、校验修正，见 DESIGN。

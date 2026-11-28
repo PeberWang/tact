@@ -104,7 +104,7 @@ cd ~/Desktop/Code工作区/brevity-plugin && npm run stats
 | `outcome` | 这条最后怎么处理的。`bypass`：原文本来就短，没管它。`keep`：判断器觉得原样发最好。`shadow`：判断器想压，压缩版已记下，但发给你的还是原文。`reject`：压出来的版本没过自检（比如冒出原文没有的数字），丢掉，发原文。`error`：判断器出了故障，发原文。 |
 | `tier` | 判断器选的档：`short` 只给结论，`medium` 结论加理由，`long` 原样。 |
 | `reason` | 判断器给的一句话理由。判得对不对，主要看它。 |
-| `origLen → outLen` | 原文多少字 → 压完多少字。`keep` 和 `bypass` 时两个数一样。 |
+| `origLen → outLen` | 原文多少字 → 你实际收到多少字。`keep` 和 `bypass` 时两个数一样，除非这条带 `hygiene`：那是开头的文件说明回显和英文草稿被删掉了，`outLen` 会更小。 |
 | `ms` | 这条在路由器里耗了多少毫秒，也就是你多等的时间。 |
 
 另外两点：

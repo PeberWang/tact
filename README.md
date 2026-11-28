@@ -8,6 +8,12 @@ OpenClaw 插件，用来替代手工调用 `scripts/brevity_router.py`。助手�
 
 方案与查证依据见 [`DESIGN.md`](DESIGN.md)，上线、开关、回滚与评估见 [`HANDOFF.md`](HANDOFF.md)，给铭培本人的试用说明见 [`TRIAL_GUIDE.md`](TRIAL_GUIDE.md)。
 
+## 现状（2026-11-28）
+
+- 2026-11-27 21:14 起以 `mode: on` 接入飞书，两天 81 条插件日志：替换 22、保持 18、bypass 26、拒绝 12、报错 0、shadow 3。
+- 审计发现主模型在发文件后会回显说明并漏出 "Sent." 草稿（15 条），其中 2 条压缩被拒、原样发给了用户；另有 4 条压缩删掉或译掉了英文成品。已加出站清洗和成品保留校验，详见 DESIGN"出站清洗""成品保留"两节。
+- 单测 33/33；用两天日志回放清洗：15 条全部命中，其余 66 条不动。改动经 code-review 审过，阻塞项（整条只有回显时清洗成空串）和三条 Major 已修。
+
 ## 现状（2026-11-27）
 
 - 原型完成：
@@ -60,6 +66,8 @@ notes/findings.md      源码与文档查证笔记
 日志字段：
 - `at, source, channel, mode, question[:200], outcome, ms, origLen, outLen, tier, reason`
 - `tierApplied, rejectReason, error, judgeUsage, rewriteUsage`
+- `hygiene`（清洗动作，如 `["echo:9x2","leak:697"]`）、`cleanLen`（清洗后字数）；`origLen` 始终是原文字数，`outLen` 是用户实际收到的字数；shadow 行另记 `shadowLen`（压缩版字数）
+- 打开 `logText` 且发的是清洗版时，`outText` 记清洗版
 - 打开 `logText` 时另存 `origText` 和 `outText`；shadow 模式存 `shadowText`
 
 `outcome` 的取值：

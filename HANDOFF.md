@@ -129,10 +129,24 @@ node eval/stats.mjs ~/.openclaw/workspace/state/brevity/log.jsonl --since 2026-1
 
 评估结束后把 `logText` 改回 false，日志里就不再存原文。
 
+## 5.5 出站清洗上线后的核对（2026-11-28 版）
+
+改了 `src/router.mjs` 之后，网关不会自动加载新代码，要 `openclaw plugins reload brevity-router`。日志里会先出现 "waits for the turn"，等正在跑的那一轮结束才切换。
+
+切换后，让 OpenClaw 发一次文件（比如"把某个 PDF 发我"），然后看日志：
+
+```bash
+tail -1 ~/.openclaw/workspace/state/brevity/log.jsonl | python3 -c 'import json,sys;r=json.load(sys.stdin);print(r["outcome"],r.get("hygiene"),r["origLen"],r.get("cleanLen"),r["outLen"])'
+```
+
+期望：带回显时 `hygiene` 非空，`outLen` 不超过 `cleanLen`，飞书收到的正文开头没有文件说明和 "Sent."。
+
 ## 6. 已知限制与后续
 
 - 只能降档：要从原文升档得让主模型补内容，以后可以用 `before_agent_finalize` 的 revise 来做。
 - 每个提问只路由第一条 final 文本；带图片、卡片或报错的 payload 不处理。
+- 清洗只作用于发给用户的那一份，transcript 里仍是带回显的原文，模型下一轮还会照着抄。治本要么换掉主会话（上下文已到约 41 万 token），要么用 `before_message_write` 在写入 transcript 时同样清洗（会改 transcript，需要单独决定）。
+- 清洗规则是按 2026-11-28 的泄漏格式（"Sent." 开头）写的；模型换了草稿格式就会漏网，`npm run stats` 里"清洗"一行长期为空、而用户又看到草稿时，要回来补规则。
 - 插件启用期间，飞书预览流式会被宿主自动关闭（当前配置本来就是 off）。
 - SDK 是实验性的：每次 `openclaw update` 之后重跑第 0 步和 `plugins inspect`，再用 shadow 观察一天。
 - `brevity_router.py` 可以保留作手工兜底；插件稳定后再决定是否退役。
