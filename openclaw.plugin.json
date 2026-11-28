@@ -1,0 +1,25 @@
+{
+  "id": "brevity-router",
+  "name": "Brevity Router",
+  "description": "Pick one reply length (short/medium/long) before final delivery; fail-open to the original.",
+  "categories": ["other"],
+  "activation": { "onStartup": true },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "mode": { "type": "string", "enum": ["on", "shadow", "off"] },
+      "channels": { "type": "object", "additionalProperties": { "type": "string" } },
+      "bypassChars": { "type": "integer", "minimum": 0 },
+      "shortMaxChars": { "type": "integer", "minimum": 20 },
+      "mediumMinChars": { "type": "integer", "minimum": 0 },
+      "budgetMs": { "type": "integer", "minimum": 1000, "maximum": 60000 },
+      "model": { "type": "string" },
+      "baseUrl": { "type": "string" },
+      "stateDir": { "type": "string" },
+      "envFile": { "type": "string" },
+      "questionTtlMs": { "type": "integer", "minimum": 1000 },
+      "logText": { "type": "boolean" }
+    }
+  }
+}
